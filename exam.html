@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2A OOP Practice Exam</title>
+<style>
+:root{--bg:#eef2f7;--ink:#16212d;--mut:#51606f;--card:#fff;--line:#d3dce6;--acc:#1c5bb8;--ok:#1b7a43;--no:#b3261e;--code:#e4ebf3}
+@media(prefers-color-scheme:dark){:root{--bg:#10171f;--ink:#e6edf4;--mut:#9aa8b6;--card:#18222d;--line:#2b3947;--acc:#7fb0f5;--ok:#59c98a;--no:#ff8a80;--code:#202d3b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:1.5rem 1.2rem 4rem}
+h1{font-size:clamp(1.6rem,5vw,2.3rem);margin:.5rem 0}
+.bar{position:sticky;top:0;background:var(--bg);padding:.6rem 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-weight:600;z-index:3}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin:1rem 0}
+.q.ok{border-color:var(--ok)}.q.no{border-color:var(--no)}
+.sec{color:var(--mut);margin:1.6rem 0 0;font-weight:600}
+.t{margin:0 0 .6rem;font-weight:600}
+pre{background:var(--code);padding:.7rem;border-radius:6px;overflow-x:auto;margin:.5rem 0;font:.85rem/1.4 ui-monospace,Menlo,Consolas,monospace}
+label{display:block;padding:.45rem .6rem;border:1px solid var(--line);border-radius:6px;margin:.35rem 0;cursor:pointer}
+label:hover{border-color:var(--acc)}
+input{margin-right:.5rem}
+label.c{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+label.w{border-color:var(--no);background:color-mix(in srgb,var(--no) 15%,transparent)}
+.ex{margin-top:.6rem;color:var(--mut);font-size:.93rem}
+button{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);border:0;border-radius:8px;padding:.7rem 1.4rem;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.g{background:none;color:var(--acc);border:1px solid var(--acc);margin-left:.5rem}
+.set[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#res{font-size:1.3rem;font-weight:600;margin:1rem 0}
+</style>
+</head>
+<body>
+<main>
+<h1>CS2A OOP practice exam: <span id="ttl"></span></h1>
+<div><button class="set g" data-s="A" style="margin:0 .5rem 0 0">Set A</button><button class="set g" data-s="B" style="margin:0">Set B</button></div>
+<p id="intro"></p>
+<div class="bar"><span id="prog">0 / 50 answered</span><span id="time">00:00</span></div>
+<form id="f"></form>
+<button id="sub" type="button">Check answers</button><button id="rst" class="g" type="button">Start over</button><button id="rev" class="g" type="button">Back to review</button>
+<div id="res" aria-live="polite"></div>
+</main>
+<script>
+const TF=["True","False"];
+const QA=[
+["Multiple choice",[
+["Inside a constructor, <code>this.title</code> refers to:",["The parameter named title","The title field of the object being built","A copy shared by all objects","A local variable"],1,"<code>this.</code> always means the field of the current object."],
+["A class has <code>private double price;</code> that nothing ever sets. What is it in a new object?",["null","0.0","-1.0","Compile error"],1,"Numeric fields default to 0 or 0.0. Only references default to null."],
+["<code>String s1 = \"go\"; String s2 = new String(\"go\");</code> What does <code>(s1 == s2) + \" \" + s1.equals(s2)</code> give?",["true true","true false","false true","false false"],2,"<code>new</code> makes a different object, so == is false. The contents match, so equals is true."],
+["<pre>class Animal { String speak(){return \"...\";} }\nclass Cat extends Animal { String speak(){return \"meow\";} }\nAnimal a = new Cat();\nSystem.out.println(a.speak());</pre>What prints?",["...","meow","Compile error","null"],1,"Overrides are chosen by the real object (Cat) at runtime."],
+["<pre>try { int x = 5 / 0; }\ncatch (Exception e) { }\ncatch (ArithmeticException e) { }</pre>What happens?",["Runs normally","Compile error: second catch unreachable","Runtime error","Prints nothing, compiles"],1,"A subclass catch placed after its superclass catch can never be reached."],
+["Which one is a checked exception?",["ArithmeticException","ClassCastException","IOException","NullPointerException"],2,"IOException must be caught or declared. The others extend RuntimeException."],
+["<code>abstract class Vehicle { }</code> Which line fails to compile?",["class Car extends Vehicle { }","Vehicle v = new Vehicle();","Vehicle v = new Car();","abstract class Bus extends Vehicle { }"],1,"Abstract classes cannot be instantiated directly."],
+["An interface declares <code>int size();</code>. What does Java add automatically?",["private abstract","protected","public abstract","public static"],2,"Interface methods are implicitly public abstract."],
+["Interfaces A and B both give <code>default String hi()</code>. Class C implements both. What must C do?",["Nothing","Override hi()","Declare hi() static","Remove one interface"],1,"The conflict must be resolved by overriding, optionally calling <code>A.super.hi()</code>."],
+["Which compareTo sorts <code>Item</code> objects by <code>weight</code> from heaviest to lightest?",["Integer.compare(this.weight, other.weight)","Integer.compare(other.weight, this.weight)","this.weight &gt; other.weight","this.weight - other.weight"],1,"Swapping the arguments reverses the order. compareTo returns an int, not a boolean."],
+["<pre>class R implements AutoCloseable {\n  String n; R(String n){this.n=n;}\n  public void close(){System.out.print(\"close\"+n+\" \");}\n}\ntry (R a=new R(\"1\"); R b=new R(\"2\")) { System.out.print(\"go \"); }</pre>What prints?",["go close1 close2","go close2 close1","close1 close2 go","go close1"],1,"Resources close in reverse order of creation."],
+["A getter returns the private <code>ArrayList</code> itself. What is the problem?",["It runs slower","Callers can change the list without validation","It will not compile","The list becomes null"],1,"Returning the internal reference breaks encapsulation. Return a copy."],
+["<code>Integer.parseInt(\"7 \")</code> throws NumberFormatException. Best fix?",["Use parseDouble","Catch and ignore","Call trim() first","Add leading zeros"],2,"The trailing space is the cause. <code>trim()</code> removes it."],
+["<pre>static void show(Object o){System.out.print(\"obj \");}\nstatic void show(String s){System.out.print(\"str \");}\nObject x = \"hi\";\nshow(x);</pre>What prints?",["obj","str","obj str","Compile error"],0,"The compiler picks the overload from the declared type Object."],
+["Which statement must come first in a constructor that calls the parent constructor?",["this.x = x;","super(...);","return;","A print statement"],1,"<code>super(...)</code> must be the first statement."],
+["Which BufferedWriter method writes a line break?",["println()","nextLine()","newLine()","readLine()"],2,"<code>newLine()</code> belongs to BufferedWriter."],
+["Which Swing component is best for one line of user input?",["JLabel","JPanel","JTextArea","JTextField"],3,"JTextField is single-line input."],
+["Which pair passes the is-a test?",["Library and Book","Laptop and Computer","Car and Wheel","Teacher and Class"],1,"A laptop is a kind of computer. The others are has-a or association."],
+["<pre>class P { int a; P(){ this(5); } P(int a){ this.a = a; } }</pre>What is <code>new P().a</code>?",["0","5","null","Compile error"],1,"<code>this(5)</code> chains to the second constructor, which sets a to 5."],
+["<pre>class V { static int n = 0; V(){ n++; } }</pre>Three V objects are created. What is <code>V.n</code>?",["1","3","0","Compile error"],1,"A static field is shared, so each constructor call increments the same variable."],
+["A <code>final</code> field is assigned in the constructor and then assigned again in the same constructor. What happens?",["Runs fine","Compile error","Runtime exception","Keeps the first value"],1,"A final field may be assigned only once."],
+["Which design makes an ID settable only once and readable afterward?",["public String id, set by anyone","private final String id, set in the constructor, getter only","private static String id with setId()","private String id with setId()"],1,"private final plus a getter and no setter."],
+["A Team keeps Players, and the Players can exist without the Team. This is:",["Composition","Aggregation","Inheritance","Is-a"],1,"Weak ownership where the part outlives the whole is aggregation."],
+["Rooms are created by a House and cannot exist once the House is gone. This is:",["Association","Aggregation","Composition","Inheritance"],2,"Strong ownership where the part cannot outlive the whole is composition."],
+["Which keyword is used when a class adopts an interface?",["extends","implements","inherits","super"],1,"Class to interface uses <code>implements</code>."],
+["Which class is the direct or indirect parent of every Java class?",["Main","Class","Object","String"],2,"Every class ultimately extends Object."],
+["<pre>final class Base { }\nclass D extends Base { }</pre>What happens?",["Compiles","Compile error","Runtime error","Base becomes abstract"],1,"A final class cannot be extended."],
+["Inside a subclass method, <code>super.show()</code> does what?",["Calls the parent's version of show()","Calls this class's show() again","Creates a parent object","Is a compile error"],0,"<code>super.</code> reaches the parent's method."],
+["Which is an example of overloading?",["Same name and parameters in a subclass","Same name, different parameter types","Different name, same parameters","Same method in two interfaces"],1,"Overloads differ in parameter types or count. Same signature in a subclass is overriding."],
+["<pre>Person p = new Student();   // Student extends Person\nSystem.out.println(p instanceof Student);</pre>What prints?",["true","false","Compile error","null"],0,"instanceof checks the real object, which is a Student."],
+["<pre>abstract class S { S(){System.out.print(\"S \");} }\nclass B extends S { B(){System.out.print(\"B \");} }\nnew B();</pre>What prints?",["B S","S B","B","S"],1,"The parent constructor runs first."],
+["A class implements <code>interface Playable { void play(); }</code> but has no <code>play()</code>. What fixes it?",["Add public void play() to the class","Make play() private","Rename the interface","Add static to the class"],0,"Implement the missing method, with <code>public</code>."],
+["Which line is legal?",["Playable p = new Playable();","Playable p = new Song(); // Song implements Playable","class Song extends Playable { }","Song s = new Playable();"],1,"An interface variable may hold any implementing object."],
+["Why is <code>void print(List&lt;Printable&gt; docs)</code> a better design than <code>void print(ArrayList&lt;Memo&gt; docs)</code>?",["Concrete types are always faster","It depends on the interface, not on one list class or one document class","Interfaces cannot appear in &lt;&gt;","They are identical"],1,"Programming to interfaces keeps the method flexible."],
+["What is the benefit of <code>throw new AppException(\"msg\", e);</code>?",["Hides the original error","Keeps the original as the cause for debugging","Makes it unchecked","Changes the message"],1,"The original exception stays attached as the cause."],
+["<pre>try { System.out.print(\"a \"); throw new RuntimeException(); }\ncatch (RuntimeException e) { System.out.print(\"b \"); }\nfinally { System.out.print(\"c \"); }\nSystem.out.print(\"d \");</pre>What prints?",["a b d","a b c d","a c d","a c b d"],1,"try, then the matching catch, then finally, then the code after."],
+["What is <code>\"Ana,92\".split(\",\").length</code>?",["1","2","3","0"],1,"The comma splits the text into two parts."],
+["What does <code>readLine()</code> return at the end of a file?",["An empty String","null","-1","It throws an exception"],1,"null signals end of input."],
+["Which Swing component groups other components inside a window?",["JLabel","JTextField","JPanel","JButton"],2,"JPanel is a container."],
+["Which Swing component shows non-editable text?",["JLabel","JTextField","JTextArea","JButton"],0,"JLabel is for display-only text."]
+]],
+["True or false",[
+["A static method may read an instance field directly without an object.",TF,1,"False. Static methods have no <code>this</code>."],
+["A finally block still runs when the try block ends with return.",TF,0,"True. finally runs even after return."],
+["A class may extend two classes at the same time.",TF,1,"False. One superclass only, but many interfaces."],
+["<code>obj instanceof Parent</code> is true when obj is a Child object that extends Parent.",TF,0,"True. instanceof includes subclasses."],
+["An abstract method may have a body.",TF,1,"False. Abstract methods have no body."],
+["A subclass can access the parent's private fields directly.",TF,1,"False. Private members are visible only inside their own class."],
+["An interface can extend another interface using the keyword extends.",TF,0,"True."],
+["A checked exception is one the compiler forces you to catch or declare.",TF,0,"True."],
+["If two String variables are compared with == and the result is true, their contents are equal.",TF,0,"True. They are the same object, so the contents match."],
+["A constructor declares a return type of void.",TF,1,"False. Constructors have no return type."]
+]]];
+const QB=[
+["Multiple choice",[
+["Which line is a valid constructor of class <code>Box</code>?",["void Box(){ }","Box(){ }","new Box(){ }","box(){ }"],1,"A constructor has the class name and no return type, not even void."],
+["Class <code>Pen</code> declares only <code>Pen(String ink)</code>. Which line fails to compile?",["new Pen(\"blue\")","new Pen()","Pen p = null;","Pen p;"],1,"Once you write any constructor, Java no longer supplies the free no-argument one."],
+["Which signature correctly overrides <code>equals</code>?",["boolean equals(Coin o)","public boolean equals(Object o)","public int equals(Object o)","static boolean equals(Object o)"],1,"The parameter must be Object. equals(Coin) only overloads."],
+["You override <code>equals</code> in a class stored in a HashSet. Which method should you also override?",["toString()","hashCode()","clone()","finalize()"],1,"Objects that are equal must return the same hash code."],
+["Which modifier lets subclasses use a member but hides it from unrelated classes in other packages?",["private","protected","final","abstract"],1,"protected gives subclass access."],
+["Which declares that a method may pass an IOException to its caller?",["void read() throw IOException","void read() throws IOException","void read() throws new IOException()","void read() catch IOException"],1,"<code>throws</code> goes in the header and names the type. <code>throw</code> raises an object in the body."],
+["In UML, a filled diamond on a line between House and Room means:",["Inheritance","Aggregation","Composition","Dependency"],2,"Filled diamond at the whole's end is composition."],
+["In UML, a solid line with a hollow triangle arrowhead means:",["Implements an interface","Inheritance (extends)","Association","Composition"],1,"Solid line plus hollow triangle is class inheritance."],
+["In UML, a dashed line with a hollow triangle arrowhead means:",["Extends a class","Implements an interface","Composition","Aggregation"],1,"Dashed plus hollow triangle is interface implementation."],
+["Which creates a writer that appends to log.txt instead of overwriting it?",["new FileWriter(\"log.txt\")","new FileWriter(\"log.txt\", true)","new FileWriter(\"log.txt\", false)","new FileReader(\"log.txt\", true)"],1,"The second argument <code>true</code> turns on append mode."],
+["Why should a BufferedWriter be closed (or opened in try-with-resources)?",["It flushes buffered text to the file and frees the resource","It makes the file read-only","It sorts the lines","It deletes the file"],0,"Unflushed buffered text can be lost if the writer is never closed."],
+["<pre>String line;\nwhile ((line = r.readLine()) != null) System.out.println(line);</pre>What does this loop do?",["Prints every line","Skips every other line","Prints null at the end","Never ends"],0,"The line is read once per pass, stored, then tested."],
+["Which multi-catch is valid?",["catch (IOException | Exception e)","catch (NumberFormatException | NullPointerException e)","catch (IOException & SQLException e)","catch IOException, SQLException e"],1,"Alternatives joined with | must not be related by inheritance."],
+["<code>public final void run(){ start(); work(); stop(); }</code> in an abstract class, with abstract <code>work()</code>. What does <code>final</code> guarantee?",["Subclasses cannot change the order of the steps","work() cannot be overridden","The class cannot be abstract","run() executes twice"],0,"A final method cannot be overridden, so the template stays fixed."],
+["Which Swing layout manager places components in equal-size rows and columns?",["FlowLayout","GridLayout","BorderLayout","BoxLayout"],1,"GridLayout makes equal cells."],
+["When a JButton is clicked, which method does Swing call on its ActionListener?",["run()","actionPerformed()","onClick()","main()"],1,"The listener's <code>actionPerformed</code> runs."],
+["Does <code>new File(\"a.txt\")</code> create a file on disk?",["Yes, an empty file","No, it only represents a path","Yes, but only if it exists","It throws IOException"],1,"A File object is just a path representation."],
+["Which can a static method call directly?",["Instance methods","Other static members","this.field","super.method()"],1,"Static code has no object, so no <code>this</code> or <code>super</code>."],
+["A subclass constructor has no explicit <code>super(...)</code> and the parent has a no-arg constructor. What happens?",["Compile error","The parent no-arg constructor runs automatically","The parent constructor is skipped","Runtime exception"],1,"Java inserts <code>super();</code> as the first statement."],
+["<pre>class A { final void f(){ } }\nclass B extends A { void f(){ } }</pre>What happens?",["Compiles","Compile error","Runtime error","f() runs twice"],1,"A final method cannot be overridden."],
+["<pre>static String s(int n){return \"int \";}\nstatic String s(double d){return \"double \";}\nSystem.out.print(s(7) + s(7L));</pre>What prints?",["int int ","int double ","double double ","Compile error"],1,"A long cannot narrow to int, but it widens to double."],
+["<pre>static int f(){ try { return 1; } finally { System.out.print(\"F \"); } }\nSystem.out.println(f());</pre>What prints?",["1 F","F 1","1","F"],1,"finally runs before the method actually returns, so F prints first."],
+["Which exception is unchecked?",["Exception","IOException","IllegalArgumentException","FileNotFoundException"],2,"IllegalArgumentException extends RuntimeException."]
+]],
+["True or false",[
+["A catch block for a superclass exception placed before its subclass catch still compiles.",TF,1,"False. The later subclass catch is unreachable."],
+["A concrete class implementing an interface must declare the implementing methods public.",TF,0,"True. Interface methods are public, and you cannot reduce visibility."]
+]]];
+const SETS={A:QA,B:QB};
+const f=document.getElementById("f"),prog=document.getElementById("prog"),res=document.getElementById("res"),clk=document.getElementById("time");
+let n,idx,T0,tm,cur,mode;
+function build(k,m){m=m||"review";mode=m;cur=k;clearInterval(tm);f.innerHTML="";res.textContent="";n=0;idx=[];
+document.querySelectorAll(".set").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===k));
+document.getElementById("ttl").textContent="Set "+k+(m==="review"?" · Review":" · Exam");
+SETS[k].forEach(([title,list])=>{f.insertAdjacentHTML("beforeend",`<p class="sec">${title}</p>`);
+list.forEach(([q,o,a,e])=>{const i=n++;idx.push({a,e});
+f.insertAdjacentHTML("beforeend",`<fieldset class="q" id="q${i}" style="border:1px solid var(--line)"><p class="t">${i+1}. ${q}</p>${o.map((t,m)=>`<label><input type="radio" name="q${i}" value="${m}">${TF===o?"":String.fromCharCode(65+m)+". "}${t}</label>`).join("")}<div class="ex" hidden>${e}</div></fieldset>`)})});
+const rv=m==="review",sb=document.getElementById("sub");
+document.getElementById("intro").textContent=rv?n+" items with the correct answers and explanations. Read them first, then press Start exam.":n+" items. Pick one answer for each, then check your score. Answers are explained after you submit.";
+sb.textContent=rv?"Start exam":"Check answers";
+document.getElementById("rst").style.display=document.getElementById("rev").style.display=rv?"none":"";
+if(rv){idx.forEach(({a},i)=>{const box=document.getElementById("q"+i),ins=box.querySelectorAll("input");box.querySelectorAll("label")[a].classList.add("c");box.querySelector(".ex").hidden=false;ins[a].checked=true;ins.forEach(x=>x.disabled=true)});prog.textContent="Review mode";clk.textContent=""}
+else{prog.textContent="0 / "+n+" answered";T0=Date.now();clk.textContent="00:00";
+tm=setInterval(()=>{const t=Math.floor((Date.now()-T0)/1e3);clk.textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")},1000)}
+scrollTo(0,0)}
+f.addEventListener("change",()=>{prog.textContent=idx.filter((_,i)=>f.querySelector(`input[name=q${i}]:checked`)).length+` / ${n} answered`});
+document.getElementById("sub").onclick=()=>{if(mode==="review"){build(cur,"exam");return}let s=0;clearInterval(tm);
+idx.forEach(({a},i)=>{const box=document.getElementById("q"+i),sel=f.querySelector(`input[name=q${i}]:checked`),labs=box.querySelectorAll("label");
+labs.forEach((l,k)=>{l.classList.toggle("c",k===a);if(sel&&+sel.value===k&&k!==a)l.classList.add("w")});
+const ok=sel&&+sel.value===a;if(ok)s++;box.classList.add(ok?"ok":"no");box.querySelector(".ex").hidden=false;box.querySelectorAll("input").forEach(x=>x.disabled=true)});
+res.textContent=`Set ${cur} score: ${s} / ${n} (${Math.round(s/n*100)}%)`;res.scrollIntoView({behavior:"smooth"})};
+document.getElementById("rst").onclick=()=>build(cur,"exam");document.getElementById("rev").onclick=()=>build(cur,"review");
+document.querySelectorAll(".set").forEach(b=>b.onclick=()=>build(b.dataset.s,"review"));
+build("A");
+</script>
+</body>
+</html>
